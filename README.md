@@ -9,6 +9,13 @@ Projet du module *Architecture logiciel* – ENSA Agadir.
 - **Administrateur** : gestion des comptes utilisateurs.
 - **Sécurité** : authentification JWT, contrôle des rôles (visiteur, client, agent, administrateur) à la passerelle.
 
+## Aperçu
+![Page d'accueil](docs/13-accueil.png)
+![Fiche d'une annonce](docs/15-fiche-annonce.png)
+
+## Documentation
+- [Rapport technique (PDF)](docs/Rapport_Projet_Architecture_Logicielle.pdf)
+
 ## Architecture
 ```
 Navigateur ──► API Gateway :8080 (JWT, rôles, interface web)
