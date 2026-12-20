@@ -1,0 +1,53 @@
+# Lancement complet : docker compose up --build   (puis ./scripts/seed.sh)
+x-env: &env
+  EUREKA_URL: http://eureka-server:8761/eureka
+  DB_USER: root
+  DB_PASS: root
+  JWT_SECRET: immo-agence-secret-key-ensa-agadir-2026-change-me
+services:
+  mysql:
+    image: mysql:8.0
+    environment: { MYSQL_ROOT_PASSWORD: root }
+    ports: ["3307:3306"]
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck: { test: ["CMD","mysqladmin","ping","-h","localhost","-proot"], interval: 5s, timeout: 5s, retries: 20 }
+  eureka-server:
+    build: { context: ., args: { MODULE: eureka-server } }
+    ports: ["8761:8761"]
+  auth-service:
+    build: { context: ., args: { MODULE: auth-service } }
+    environment:
+      <<: *env
+      DB_URL: jdbc:mysql://mysql:3306/auth_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    depends_on: { mysql: { condition: service_healthy }, eureka-server: { condition: service_started } }
+  property-service:
+    build: { context: ., args: { MODULE: property-service } }
+    environment:
+      <<: *env
+      DB_URL: jdbc:mysql://mysql:3306/property_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    depends_on: { mysql: { condition: service_healthy }, eureka-server: { condition: service_started } }
+  listing-service:
+    build: { context: ., args: { MODULE: listing-service } }
+    environment:
+      <<: *env
+      DB_URL: jdbc:mysql://mysql:3306/listing_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    volumes: [listing-uploads:/app/uploads]
+    depends_on: { mysql: { condition: service_healthy }, eureka-server: { condition: service_started } }
+  visit-service:
+    build: { context: ., args: { MODULE: visit-service } }
+    environment:
+      <<: *env
+      DB_URL: jdbc:mysql://mysql:3306/visit_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    depends_on: { mysql: { condition: service_healthy }, eureka-server: { condition: service_started } }
+  request-service:
+    build: { context: ., args: { MODULE: request-service } }
+    environment:
+      <<: *env
+      DB_URL: jdbc:mysql://mysql:3306/request_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    depends_on: { mysql: { condition: service_healthy }, eureka-server: { condition: service_started } }
+  api-gateway:
+    build: { context: ., args: { MODULE: api-gateway } }
+    environment: { <<: *env }
+    ports: ["8080:8080"]
+    depends_on: [eureka-server]
+volumes: { mysql-data: {}, listing-uploads: {} }

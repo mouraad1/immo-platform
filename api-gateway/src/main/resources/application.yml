@@ -1,0 +1,16 @@
+server: { port: 8080 }
+spring:
+  application: { name: api-gateway }
+  cloud:
+    gateway:
+      routes:
+        - { id: auth, uri: "lb://auth-service", predicates: ["Path=/api/auth/**"] }
+        - { id: property, uri: "lb://property-service", predicates: ["Path=/api/properties/**,/api/owners/**"] }
+        - { id: listing, uri: "lb://listing-service", predicates: ["Path=/api/listings/**"] }
+        - { id: visit, uri: "lb://visit-service", predicates: ["Path=/api/visits/**"] }
+        - { id: request, uri: "lb://request-service", predicates: ["Path=/api/requests/**"] }
+eureka:
+  client: { service-url: { defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}" } }
+  instance: { prefer-ip-address: true }
+app:
+  jwt-secret: ${JWT_SECRET:immo-agence-secret-key-ensa-agadir-2026-change-me}

@@ -1,0 +1,6 @@
+*.iml
+.idea/
+data/
+logs/
+target/
+uploads/

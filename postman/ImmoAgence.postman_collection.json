@@ -1,0 +1,1308 @@
+{
+ "info": {
+  "name": "ImmoAgence - API REST (via Gateway)",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+  "description": "Ordre conseillé : lancer l'application, ./scripts/seed.sh, puis dossier 1 (Connexion AGENT) avant les dossiers 2-4 et 6, Connexion CLIENT avant le dossier 5."
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "token",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "1 - Authentification",
+   "item": [
+    {
+     "name": "Inscription client",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/auth/register",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "auth",
+        "register"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"fullName\": \"Nadia Test\",\n  \"email\": \"nadia@test.ma\",\n  \"password\": \"secret123\",\n  \"phone\": \"0670000000\"\n}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "Connexion AGENT",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/auth/login",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "auth",
+        "login"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"agent@immo.ma\",\n  \"password\": \"agent123\"\n}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "pm.collectionVariables.set('token', j.token);",
+         "pm.test('Connecté', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Connexion CLIENT",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/auth/login",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "auth",
+        "login"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"client@immo.ma\",\n  \"password\": \"client123\"\n}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "pm.collectionVariables.set('token', j.token);",
+         "pm.test('Connecté', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Connexion ADMIN",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/auth/login",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "auth",
+        "login"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"admin@immo.ma\",\n  \"password\": \"admin123\"\n}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "pm.collectionVariables.set('token', j.token);",
+         "pm.test('Connecté', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Profil (me)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/auth/me",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "auth",
+        "me"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Lister les utilisateurs (ADMIN)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/auth/users",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "auth",
+        "users"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Créer un agent (ADMIN)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/auth/users",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "auth",
+        "users"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"fullName\": \"Agent Two\",\n  \"email\": \"agent2@immo.ma\",\n  \"password\": \"agent456\",\n  \"phone\": \"0671111111\",\n  \"role\": \"AGENT\"\n}"
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "2 - Propriétaires (AGENT)",
+   "item": [
+    {
+     "name": "Créer un propriétaire",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/owners",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "owners"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"fullName\": \"Hassan El Idrissi\",\n  \"phone\": \"0661112233\",\n  \"email\": \"hassan@mail.ma\",\n  \"cin\": \"JB123456\",\n  \"address\": \"Agadir\"\n}"
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Lister les propriétaires",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/owners",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "owners"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Détail propriétaire",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/owners/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "owners",
+        "1"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Modifier propriétaire",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/owners/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "owners",
+        "1"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"fullName\": \"Hassan El Idrissi\",\n  \"phone\": \"0661112233\",\n  \"email\": \"hassan@mail.ma\",\n  \"cin\": \"JB123456\",\n  \"address\": \"Agadir\"\n}"
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Supprimer propriétaire",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/owners/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "owners",
+        "1"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "3 - Biens (AGENT)",
+   "item": [
+    {
+     "name": "Créer un bien",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/properties",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "properties"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"Appartement test\",\n  \"type\": \"APPARTEMENT\",\n  \"city\": \"Agadir\",\n  \"district\": \"Founty\",\n  \"surface\": 90,\n  \"rooms\": 3,\n  \"bathrooms\": 2,\n  \"ownerId\": 1,\n  \"status\": \"DISPONIBLE\",\n  \"description\": \"Appartement de test\"\n}"
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Lister les biens",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/properties",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "properties"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Biens d'un propriétaire",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/properties?ownerId=1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "properties"
+       ],
+       "query": [
+        {
+         "key": "ownerId",
+         "value": "1"
+        }
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Détail bien",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/properties/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "properties",
+        "1"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Modifier bien",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/properties/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "properties",
+        "1"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"Appartement test\",\n  \"type\": \"APPARTEMENT\",\n  \"city\": \"Agadir\",\n  \"district\": \"Founty\",\n  \"surface\": 90,\n  \"rooms\": 3,\n  \"bathrooms\": 2,\n  \"ownerId\": 1,\n  \"status\": \"DISPONIBLE\",\n  \"description\": \"Appartement de test\"\n}"
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Changer le statut du bien",
+     "request": {
+      "method": "PATCH",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/properties/1/status?value=RESERVE",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "properties",
+        "1",
+        "status"
+       ],
+       "query": [
+        {
+         "key": "value",
+         "value": "RESERVE"
+        }
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Supprimer bien",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/properties/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "properties",
+        "1"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "4 - Annonces",
+   "item": [
+    {
+     "name": "Publier une annonce (AGENT → appelle property-service)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/listings",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "listings"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"propertyId\": 1,\n  \"transactionType\": \"LOCATION\",\n  \"price\": 6500,\n  \"description\": \"Libre immédiatement\"\n}"
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Rechercher (public)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/listings?city=agadir&transaction=LOCATION&maxPrice=8000&minRooms=2",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "listings"
+       ],
+       "query": [
+        {
+         "key": "city",
+         "value": "agadir"
+        },
+        {
+         "key": "transaction",
+         "value": "LOCATION"
+        },
+        {
+         "key": "maxPrice",
+         "value": "8000"
+        },
+        {
+         "key": "minRooms",
+         "value": "2"
+        }
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "Toutes les annonces (AGENT)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/listings?all=true",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "listings"
+       ],
+       "query": [
+        {
+         "key": "all",
+         "value": "true"
+        }
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Détail annonce (public)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/listings/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "listings",
+        "1"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "Modifier annonce",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/listings/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "listings",
+        "1"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"transactionType\": \"LOCATION\",\n  \"price\": 6000,\n  \"title\": \"Appartement moderne\",\n  \"description\": \"Prix revu à la baisse\"\n}"
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Archiver annonce",
+     "request": {
+      "method": "PATCH",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/listings/1/status?value=ARCHIVEE",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "listings",
+        "1",
+        "status"
+       ],
+       "query": [
+        {
+         "key": "value",
+         "value": "ARCHIVEE"
+        }
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Réactiver annonce",
+     "request": {
+      "method": "PATCH",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/listings/1/status?value=ACTIVE",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "listings",
+        "1",
+        "status"
+       ],
+       "query": [
+        {
+         "key": "value",
+         "value": "ACTIVE"
+        }
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Supprimer annonce",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/listings/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "listings",
+        "1"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "5 - Visites",
+   "item": [
+    {
+     "name": "Réserver une visite (CLIENT → appelle listing-service)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/visits",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "visits"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"listingId\": 1,\n  \"visitDate\": \"2027-01-15T10:00:00\",\n  \"clientName\": \"Youssef Client\",\n  \"clientPhone\": \"0600000000\",\n  \"notes\": \"Visite avec mon épouse\"\n}"
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Mes visites / toutes (AGENT)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/visits",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "visits"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Annuler ma visite",
+     "request": {
+      "method": "PATCH",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/visits/1/cancel",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "visits",
+        "1",
+        "cancel"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Confirmer une visite (AGENT)",
+     "request": {
+      "method": "PATCH",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/visits/1/status?value=CONFIRMEE",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "visits",
+        "1",
+        "status"
+       ],
+       "query": [
+        {
+         "key": "value",
+         "value": "CONFIRMEE"
+        }
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "6 - Demandes clients",
+   "item": [
+    {
+     "name": "Envoyer une demande (public)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/requests",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "requests"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"listingId\": 1,\n  \"type\": \"INFORMATION\",\n  \"name\": \"Nadia Test\",\n  \"email\": \"nadia@test.ma\",\n  \"phone\": \"0670000000\",\n  \"message\": \"Le bien est-il toujours disponible ?\"\n}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "Déposer une recherche (public)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/requests",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "requests"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"type\": \"RECHERCHE\",\n  \"name\": \"Nadia Test\",\n  \"email\": \"nadia@test.ma\",\n  \"message\": \"Je cherche une villa à Agadir, budget 4M MAD\"\n}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "Mes demandes",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/requests/mine",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "requests",
+        "mine"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Supprimer ma demande (CLIENT)",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/requests/mine/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "requests",
+        "mine",
+        "1"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Toutes les demandes (AGENT)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/requests?status=NOUVELLE",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "requests"
+       ],
+       "query": [
+        {
+         "key": "status",
+         "value": "NOUVELLE"
+        }
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Traiter une demande (AGENT)",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/requests/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "requests",
+        "1"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"EN_COURS\",\n  \"agentNote\": \"Rappel prévu demain\"\n}"
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "7 - Sécurité (cas d'erreur attendus)",
+   "item": [
+    {
+     "name": "Sans token → 401",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/visits",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "visits"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "CLIENT sur /api/owners → 403 (se connecter en CLIENT avant)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/owners",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "owners"
+       ]
+      },
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

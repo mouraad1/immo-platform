@@ -1,0 +1,15 @@
+server:
+  port: 8085
+  error: { include-message: always }
+spring:
+  application: { name: request-service }
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:${DATA_DIR:./data}/request-service;MODE=MySQL}
+    username: ${DB_USER:sa}
+    password: ${DB_PASS:}
+  jpa:
+    hibernate: { ddl-auto: update }
+    open-in-view: false
+eureka:
+  client: { service-url: { defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}" } }
+  instance: { prefer-ip-address: true }
